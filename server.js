@@ -1,20 +1,21 @@
-import express from "express"
-import { log } from "node:console"
-import {config} from "dotenv"
-import connectDB from "./config/db.js"
-import authRoutes from "./routes/authRoutes.js"
-import teacherStudentRoutes from "./routes/teacherStudentRoutes.js"
+import express from "express";
 
-config()
-connectDB()
-const app = express()
-const PORT = process.env.PORT || 3000
+import { config } from "dotenv";
+import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
+import teacherStudentRoutes from "./routes/teacherStudentRoutes.js";
 
+config();
+connectDB();
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.use(express.json())
+app.use(morgan("dev"));
+
+app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/teacherStudent", teacherStudentRoutes);
 
-app.listen(PORT, ()=> {
-    console.log("Server started on port", PORT);
-})
+app.listen(PORT, () => {
+  console.log("Server started on port", PORT);
+});

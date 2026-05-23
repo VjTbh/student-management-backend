@@ -1,25 +1,47 @@
 import { Router } from "express";
 
 import {
-   createTeacher,
-   GET_ALLTEACHERS,
-   GET_TEACHER,
-   UPDATE_TEACHER,
-   DELETE_TEACHER
-} from "../controllers/teacherController.js"
+  createTeacher,
+  GET_ALLTEACHERS,
+  GET_TEACHER,
+  UPDATE_TEACHER,
+  DELETE_TEACHER,
+} from "../controllers/teacherController.js";
 
-import authMiddlware from "../middlewares/authMiddleware.js"
-import { createStudent, DELETE_STUDENT, GET_ALLSTUDENTS, GET_STUDENT, UPDATE_STUDENT } from "../controllers/studentController.js";
+import authMiddlware, {
+  authorizeRoles,
+} from "../middlewares/authMiddleware.js";
 
-const router = Router()
+import {
+  createStudent,
+  DELETE_STUDENT,
+  GET_ALLSTUDENTS,
+  GET_STUDENT,
+  UPDATE_STUDENT,
+} from "../controllers/studentController.js";
 
+const router = Router();
 
-router.route("/teachers").get(GET_ALLTEACHERS).post(createTeacher)
+router
+  .route("/teachers")
+  .get(authMiddlware, authorizeRoles("admin", "teacher"), GET_ALLTEACHERS)
+  .post(authMiddlware, authorizeRoles("admin"), createTeacher);
 
-router.route("/teachers/:id").get(GET_TEACHER).delete(DELETE_TEACHER).put(UPDATE_TEACHER)
+router
+  .route("/teachers/:id")
+  .get(authMiddlware, authorizeRoles("admin", "teacher"), GET_TEACHER)
+  .delete(authMiddlware, authorizeRoles("admin"), DELETE_TEACHER)
+  .put(authMiddlware, authorizeRoles("admin"), UPDATE_TEACHER);
 
-router.route("/students").get(GET_ALLSTUDENTS).post(createStudent)
+router
+  .route("/students")
+  .get(authMiddlware, authorizeRoles("admin", "teacher"), GET_ALLSTUDENTS)
+  .post(authMiddlware, authorizeRoles("admin", "teacher"), createStudent);
 
-router.route("/students/:id").get(GET_STUDENT).delete(DELETE_STUDENT).put(UPDATE_STUDENT)
+router
+  .route("/students/:id")
+  .get(authMiddlware, authorizeRoles("admin", "teacher"), GET_STUDENT)
+  .delete(authMiddlware, authorizeRoles("admin", "teacher"), DELETE_STUDENT)
+  .put(authMiddlware, authorizeRoles("admin", "teacher"), UPDATE_STUDENT);
 
-export default router
+export default router;
